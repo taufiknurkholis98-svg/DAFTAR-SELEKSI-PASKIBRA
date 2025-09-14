@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cek Hasil PASKIBRA</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; }
+  h1, h2 { color: #2c3e50; }
+  .result { margin-top: 20px; padding: 15px; border: 1px solid #ccc; border-radius: 8px; }
+</style>
+</head>
+<body>
+
+<h1>Cek Hasil PASKIBRA SMK Nawa Bhakti Kebumen</h1>
+
+<label for="nomor">Masukkan Nomor Urut Peserta:</label>
+<input type="number" id="nomor" min="1" max="19">
+<button onclick="cekHasil()">Cek Hasil</button>
+
+<div class="result" id="hasil"></div>
+
+<script>
+fetch('data.json')
+  .then(response => response.json())
+  .then(data => {
+    window.pesertaData = data.pengumuman;
+  });
+
+function cekHasil() {
+  const nomor = parseInt(document.getElementById('nomor').value);
+  const hasilDiv = document.getElementById('hasil');
+  hasilDiv.innerHTML = '';
+  
+  if(!window.pesertaData) return;
+
+  const peserta = window.pesertaData.peserta.find(p => p.no === nomor);
+  if(!peserta) {
+    hasilDiv.textContent = 'Nomor peserta tidak ditemukan.';
+    return;
+  }
+
+  let pesan = '';
+  if(peserta.keterangan === 'TERPILIH') {
+    pesan = `<p>${window.pesertaData.pesan_terpilih}</p>`;
+  } else {
+    pesan = `<p>${window.pesertaData.pesan_cadangan}</p>`;
+  }
+
+  let catatan = '<ul>';
+  window.pesertaData.catatan_penting.forEach(c => {
+    catatan += `<li>${c}</li>`;
+  });
+  catatan += '</ul>';
+
+  hasilDiv.innerHTML = `
+    <h2>Hasil Peserta Nomor ${peserta.no}</h2>
+    <p><strong>Nama:</strong> ${peserta.nama}</p>
+    <p><strong>Kelas:</strong> ${peserta.kelas}</p>
+    <p><strong>Status:</strong> ${peserta.keterangan}</p>
+    ${pesan}
+    <h3>Catatan Penting</h3>
+    ${catatan}
+  `;
+}
+</script>
+
+</body>
+</html>
